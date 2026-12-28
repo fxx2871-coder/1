@@ -1,0 +1,65 @@
+ 
+
+# ROS2第四次考核
+
+## 环境
+Ubuntu 26.04 + ROS 2 Lyrical
+
+## 编译
+```bash
+cd ~/ros2_ws
+colcon build
+source install/setup.bash
+ 
+任务1 运行
+ 
+终端1：
+ros2 run my_nodes publisher
+ 
+终端2：
+ros2 run my_nodes subscriber
+ 
+任务2 运行
+ 
+终端1：
+ros2 run my_nodes count_server
+ 
+正常完成：
+ros2 run my_nodes count_client 5
+ 
+非法目标：
+ros2 run my_nodes count_client 0
+ 
+进阶取消：
+ros2 run my_nodes count_client 10 --cancel
+ 
+ 
+服务端/客户端类、方法、回调说明
+ 
+服务端
+• Node：节点基类，参数为节点名 'count_up_server'，初始化时调用。
+• ActionServer：创建服务端，参数为节点、CountUp、Action名 '/count_up'、execute_callback、goal_callback，返回 ActionServer 对象。
+• goal_callback(goal_request)：客户端发目标时调用，参数含 target，返回 GoalResponse.ACCEPT 或 REJECT。
+• execute_callback(goal_handle)：目标接受后调用，执行计数，返回 CountUp.Result。
+• goal_handle.publish_feedback(feedback_msg)：每秒调用，发送 current_count。
+• goal_handle.is_cancel_requested：检查取消请求。
+• goal_handle.canceled()：标记目标已取消。
+• goal_handle.succeed()：标记成功完成。 
+客户端
+• ActionClient：创建客户端，参数为节点、CountUp、'/count_up'。
+• wait_for_server()：发送前等待服务端。
+• send_goal_async(goal_msg, feedback_callback)：异步发送目标，注册反馈回调，返回 Future。
+• feedback_callback(feedback_msg)：每次收到反馈时调用，第3次反馈后调用取消。
+• goal_handle.accepted：判断目标是否接受。
+• goal_handle.cancel_goal_async()：主动发送取消请求。
+• goal_handle.get_result_async()：异步等待最终结果。
+• rclpy.spin_until_future_complete()：等待异步任务完成并处理回调。 
+
+ 
+Goal、Feedback、Result 区别
+• Goal：客户端发起的一次任务目标，只发一次，服务端决定接受或拒绝。
+• Feedback：执行过程中的进度，可多次发送。
+• Result：任务结束后的最终结果，只返回一次，配合状态（SUCCEEDED/CANCELED）。 
+为什么计数器适合 Action 而不是 Topic
+ 
+Topic 是单向持续数据流，不能针对一次任务校验目标、返回进度、中途取消和最终结果。计数器有明确目标、持续过程、进度反馈、取消需求和最终结果，所以更适合 Action。 
