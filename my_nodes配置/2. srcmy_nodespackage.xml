@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>my_nodes</name>
+  <version>0.0.0</version>
+  <description>ROS2 Task 1 and Task 2 nodes</description>
+  <maintainer email="fxx@todo.todo">fxx</maintainer>
+  <license>Apache-2.0</license>
+
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>my_interfaces</exec_depend>
+  <exec_depend>action_msgs</exec_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>
